@@ -9,6 +9,8 @@ Every code change adds an entry under `[Unreleased]` in the same commit.
 
 ## [Unreleased]
 
+- Typography: the header navigation links, the count badge and the confidence label set at 0.7rem now use 1rem (`apps/web/src/app/globals.css`), following the ExpoXR house rule that bans 0.7rem/0.72rem font sizes; the estate `design:check` now enforces it in every application.
+- Regenerated the ExpoXR design adapter from the canonical source (CMSPilot-scoped square radius, Design-full.md E-002); no change for this product.
 - Regenerated the design adapter after the canonical ExpoXR token source gained the `reader`
   profile. No application styling changes; the file is generated and must match the canonical
   checksum.

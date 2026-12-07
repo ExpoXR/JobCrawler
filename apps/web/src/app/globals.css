@@ -128,7 +128,7 @@ textarea {
   align-items: center;
   padding: 0 0.35rem;
   color: var(--text-muted);
-  font: 550 0.7rem/1 var(--font-mono);
+  font: 550 1rem/1 var(--font-mono);
   letter-spacing: 0.035em;
   text-transform: uppercase;
 }
@@ -199,7 +199,7 @@ textarea {
   padding: var(--ex-space-3) var(--ex-gutter);
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font: 550 0.72rem/1.4 var(--font-mono);
+  font: 550 1rem/1.4 var(--font-mono);
   letter-spacing: 0.035em;
 }
 
@@ -446,7 +446,7 @@ textarea {
   border-radius: 999px;
   background: var(--accent);
   color: var(--bg);
-  font-size: 0.7rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -476,7 +476,7 @@ textarea {
 .filter-group > summary {
   margin-bottom: 0.6rem;
   color: var(--text-muted);
-  font: 550 0.72rem/1.35 var(--font-mono);
+  font: 550 1rem/1.35 var(--font-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
@@ -487,7 +487,7 @@ textarea {
   border: 0;
   background: none;
   color: var(--text-muted);
-  font: 550 0.72rem/1.35 var(--font-mono);
+  font: 550 1rem/1.35 var(--font-mono);
   letter-spacing: 0.02em;
   text-decoration: underline;
   cursor: pointer;
@@ -541,7 +541,7 @@ textarea {
 .field label {
   display: block;
   color: var(--text);
-  font: 550 0.72rem/1.35 var(--font-mono);
+  font: 550 1rem/1.35 var(--font-mono);
   letter-spacing: 0.02em;
   margin-bottom: 0.35rem;
 }
@@ -579,7 +579,7 @@ textarea {
   padding: 0;
   margin-bottom: 0.35rem;
   color: var(--text);
-  font: 550 0.72rem/1.35 var(--font-mono);
+  font: 550 1rem/1.35 var(--font-mono);
   letter-spacing: 0.02em;
 }
 
@@ -640,7 +640,7 @@ textarea {
   border: 1px solid var(--text);
   background: var(--text);
   color: var(--bg);
-  font: 600 0.72rem/1 var(--font-mono);
+  font: 600 1rem/1 var(--font-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
@@ -699,7 +699,7 @@ textarea {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
-    font: 600 0.72rem/1 var(--font-mono);
+    font: 600 1rem/1 var(--font-mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     cursor: pointer;
@@ -757,7 +757,7 @@ textarea {
 
 .pager-size label {
   color: var(--text-muted);
-  font: 550 0.72rem/1.35 var(--font-mono);
+  font: 550 1rem/1.35 var(--font-mono);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -1084,7 +1084,7 @@ textarea {
 
 .map-key-form label {
   display: block;
-  font: 550 0.72rem/1.35 var(--font-mono);
+  font: 550 1rem/1.35 var(--font-mono);
   margin-bottom: 0.25rem;
 }
 
@@ -1183,7 +1183,7 @@ textarea {
   display: inline-block;
   padding: 0.05rem 0.4rem;
   border-radius: var(--radius-sm);
-  font-size: 0.7rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
