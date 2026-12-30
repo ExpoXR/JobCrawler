@@ -88,6 +88,6 @@ export const config = {
      * static assets and the image optimiser carry no markup to protect, and
      * running middleware for them is pure overhead.
      */
-    '/((?!_next/static|_next/image|favicon.ico|fonts/|robots.txt).*)',
+    '/((?!_next/static|_next/image|favicon|apple-touch-icon.png|site.webmanifest|brand/|fonts/|robots.txt).*)',
   ],
 };

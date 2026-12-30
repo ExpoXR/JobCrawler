@@ -9,6 +9,8 @@ Every code change adds an entry under `[Unreleased]` in the same commit.
 
 ## [Unreleased]
 
+- New JobCrawler logo and icon in the header, in the browser tab and for the installed app. The logo has a version for each theme. The route that returned the old orange icon for `/favicon.ico` is removed; the new file in `public/` is served instead.
+
 - Typography: the header navigation links, the count badge and the confidence label set at 0.7rem now use 1rem (`apps/web/src/app/globals.css`), following the ExpoXR house rule that bans 0.7rem/0.72rem font sizes; the estate `design:check` now enforces it in every application.
 - Regenerated the ExpoXR design adapter from the canonical source (CMSPilot-scoped square radius, Design-full.md E-002); no change for this product.
 - Regenerated the design adapter after the canonical ExpoXR token source gained the `reader`

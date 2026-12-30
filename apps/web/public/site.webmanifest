@@ -1,6 +1,6 @@
 {
-  "name": "ExpoXR",
-  "short_name": "ExpoXR",
+  "name": "JobCrawler",
+  "short_name": "JobCrawler",
   "icons": [
     {
       "src": "/favicon-192.png",
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#0f0f0f",
-  "background_color": "#eeeae8",
+  "theme_color": "#3E065F",
+  "background_color": "#000000",
   "display": "standalone"
 }

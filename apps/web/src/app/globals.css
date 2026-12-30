@@ -110,8 +110,18 @@ textarea {
 }
 
 .app-header .brand {
-  color: var(--text);
   flex: 0 0 auto;
+}
+
+.app-header .brand img {
+  display: block;
+  width: auto;
+  height: 34px;
+}
+
+:root[data-theme='light'] .brand__dark,
+:root:not([data-theme='light']) .brand__light {
+  display: none;
 }
 
 .header-actions,

@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="ExpoXR XR monogram">
-  <rect width="600" height="600" rx="48" fill="#0F0F0F"/>
-  <text x="300" y="374" fill="#3282B8" font-family="JetBrains Mono,monospace" font-size="280" font-weight="800" letter-spacing="-32" text-anchor="middle">XR</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="JobCrawler">
+<defs>
+<linearGradient id="jobcrawler-icon-0" gradientUnits="userSpaceOnUse" x1="239" y1="309.5" x2="367.7" y2="478"><stop offset="0" stop-color="#CA82E5"/><stop offset="1" stop-color="#F1DEF8"/></linearGradient>
+<linearGradient id="jobcrawler-icon-1" gradientUnits="userSpaceOnUse" x1="186" y1="0" x2="126" y2="372"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E0B6F0"/></linearGradient>
+<linearGradient id="jobcrawler-icon-2" gradientUnits="userSpaceOnUse" x1="186" y1="0" x2="266" y2="372"><stop offset="0" stop-color="#E9CAF4"/><stop offset="1" stop-color="#CD88E7"/></linearGradient>
+<linearGradient id="jobcrawler-icon-3" gradientUnits="userSpaceOnUse" x1="110" y1="150" x2="186" y2="244"><stop offset="0" stop-color="#FCF8FE"/><stop offset="1" stop-color="#E9CAF4"/></linearGradient>
+<linearGradient id="jobcrawler-icon-4" gradientUnits="userSpaceOnUse" x1="186" y1="150" x2="262" y2="244"><stop offset="0" stop-color="#DDB0EF"/><stop offset="1" stop-color="#CF8FE8"/></linearGradient>
+<linearGradient id="jobcrawler-icon-5" gradientUnits="userSpaceOnUse" x1="152" y1="120" x2="220" y2="150"><stop offset="0" stop-color="#F4E5FA"/><stop offset="1" stop-color="#D8A3EC"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="102.4" fill="#3E065F"/>
+<g transform="translate(108 106) scale(62.8e-2)">
+<path fill="url(#jobcrawler-icon-0)" d="M239 309.5L343 309.5L471.7 478L367.7 478Z"/>
+<path fill="url(#jobcrawler-icon-1)" d="M186 0A186 186 0 0 0 186 372V314A128 128 0 0 1 186 58Z"/>
+<path fill="url(#jobcrawler-icon-2)" d="M186 0A186 186 0 0 1 186 372V314A128 128 0 0 0 186 58Z"/>
+<path fill="url(#jobcrawler-icon-3)" d="M110 150L186 150L186 244L110 244Z"/>
+<path fill="url(#jobcrawler-icon-4)" d="M186 150L262 150L262 244L186 244Z"/>
+<path fill="url(#jobcrawler-icon-5)" d="M152 150L152 120L220 120L220 150L200 150L200 138L172 138L172 150Z"/>
+</g>
 </svg>

@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   },
   description:
     'AI-powered geographic employment research for Germany, Austria and Switzerland. Discover jobs, employers and public professional profiles around a location.',
+  icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
+  manifest: '/site.webmanifest',
   robots:
     process.env.PUBLIC_ROBOTS_NOINDEX === 'false'
       ? undefined
@@ -65,10 +67,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <header className="app-header">
-          <Link href="/" className="brand ex-wordmark" aria-label="ExpoXR JobCrawler home">
-            <span>EXPO</span>
-            <span className="ex-wordmark__xr">XR</span>
-            <span className="ex-wordmark__descriptor">JobCrawler</span>
+          <Link href="/" className="brand" aria-label="JobCrawler home">
+            <img className="brand__dark" src="/brand/logo-dark.svg" alt="" loading="lazy" />
+            <img className="brand__light" src="/brand/logo-light.svg" alt="" loading="lazy" />
           </Link>
           <div className="header-actions">
             <span className="coverage-badge">DACH launch</span>
