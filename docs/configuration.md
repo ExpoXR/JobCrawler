@@ -149,7 +149,7 @@ seconds; that TTL is also how a change reaches the separate worker process.
 | `RECRAWL_JOB_HOURS` | `24` | How stale a job may be before it is re-verified |
 | `RECRAWL_COMPANY_DAYS` | `14` | |
 | `RECRAWL_CANDIDATE_DAYS` | `30` | |
-| `DATA_RETENTION_DAYS` | `365` | |
+| `DATA_RETENTION_DAYS` | `365` | Days after which a candidate profile that no search has found again is deleted |
 
 ---
 

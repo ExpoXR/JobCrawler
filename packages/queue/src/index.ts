@@ -43,7 +43,12 @@ export interface JobPayloads {
   verification: { kind: 'job' | 'company' | 'candidate'; id: string };
   research: { searchId: string; jobId?: string; companyId?: string };
   cleanup: {
-    task: 'expired-caches' | 'expired-searches' | 'stale-jobs' | 'backfill-embeddings';
+    task:
+      | 'expired-caches'
+      | 'expired-searches'
+      | 'outdated-candidates'
+      | 'stale-jobs'
+      | 'backfill-embeddings';
   };
 }
 

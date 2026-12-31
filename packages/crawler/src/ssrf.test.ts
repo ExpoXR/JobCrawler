@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { assertUrlIsSafe, checkIpAddress, domainMatches, validateUrlShape } from './ssrf';
+import {
+  assertUrlIsSafe,
+  checkIpAddress,
+  domainMatches,
+  guardedLookup,
+  validateUrlShape,
+} from './ssrf';
 
 /**
  * SSRF is the highest-severity risk in a crawler, so these tests are
@@ -50,6 +56,17 @@ describe('checkIpAddress', () => {
 
   it('rejects non-addresses', () => {
     expect(checkIpAddress('not-an-ip').allowed).toBe(false);
+  });
+});
+
+describe('guardedLookup', () => {
+  it('refuses a name at connection time when it leads to an internal address', async () => {
+    const error = await new Promise((resolve) => guardedLookup('localhost', {}, resolve));
+    expect(error).toMatchObject({ type: 'blocked_address' });
+  });
+
+  it.each(['64:ff9b::7f00:1', '2002:7f00:1::'])('refuses the transition range of %s', (address) => {
+    expect(checkIpAddress(address).allowed).toBe(false);
   });
 });
 

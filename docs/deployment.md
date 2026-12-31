@@ -31,18 +31,16 @@ Only `web` publishes a loopback port. Postgres, Redis, and Nominatim stay on the
 
 ## DACH Nominatim
 
-Create the persistent dataset before the first import:
+Set `NOMINATIM_DATA_DIR` in `.env` to a folder on a fast disk with about 180 GB free, then start the
+import:
 
 ```bash
-zfs create -o mountpoint=/apps/docker/expoxr/jobcrawler-nominatim \
-  -o compression=zstd -o atime=off -o refquota=180G \
-  apps/docker/expoxr/jobcrawler-nominatim
-mkdir -p /mnt/apps/docker/expoxr/jobcrawler-nominatim/{postgres,flatnode}
+mkdir -p "$NOMINATIM_DATA_DIR"/{postgres,flatnode}
 docker compose -f docker-compose.nominatim.yml up -d
 ```
 
-TrueNAS applies the pool altroot, so the ZFS property is `/apps/...` while the
-host-visible path used by Compose is `/mnt/apps/...`.
+On ZFS a dataset of its own (`compression=zstd`, `atime=off`) is worthwhile. Without the setting the
+data goes to `runtime/nominatim` in the repository folder, which git ignores.
 
 The initial Geofabrik DACH import can take hours. Watch it with
 `docker logs -f expojobcrawler-nominatim`; readiness is `GET /status`. Daily

@@ -98,7 +98,8 @@ export function MapLibreMap({
                 type: 'raster',
                 tiles: [MAP_TILE_URL],
                 tileSize: 256,
-                attribution: '© OpenStreetMap contributors',
+                attribution:
+                  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
                 maxzoom: 19,
               },
             },

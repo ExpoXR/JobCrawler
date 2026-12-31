@@ -1,6 +1,11 @@
 import { AppError, classifyError, errorTypeForStatus, getConfig, getLogger } from '@ejc/shared';
 
-import { assertUrlIsSafe, type UrlGuardOptions } from './ssrf';
+import { Agent, fetch, type Response } from 'undici';
+
+import { assertUrlIsSafe, guardedLookup, type UrlGuardOptions } from './ssrf';
+
+/** undici's own fetch, because the connection must use the checked DNS answer. */
+const guardedAgent = new Agent({ connect: { lookup: guardedLookup } });
 
 /**
  * The single HTTP entry point for everything that leaves this system.
@@ -120,87 +125,98 @@ export async function safeFetch(rawUrl: string, options: FetchOptions = {}): Pro
     const onExternalAbort = () => controller.abort();
     options.signal?.addEventListener('abort', onExternalAbort, { once: true });
 
-    let response: Response;
     try {
-      response = await fetch(guarded.url, {
-        method: options.method ?? 'GET',
-        redirect: 'manual',
-        signal: controller.signal,
-        headers: {
-          'user-agent': userAgent,
-          accept: options.accept ?? 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1',
-          'accept-language': 'de,en;q=0.9',
+      let response: Response;
+      try {
+        response = await fetch(guarded.url, {
+          method: options.method ?? 'GET',
+          redirect: 'manual',
+          signal: controller.signal,
+          ...(guardOptions.allowPrivateAddresses ? {} : { dispatcher: guardedAgent }),
+          headers: {
+            'user-agent': userAgent,
+            accept: options.accept ?? 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1',
+            'accept-language': 'de,en;q=0.9',
+          },
+        });
+      } catch (error) {
+        throw new AppError(classifyError(error), `Fetch failed for ${guarded.hostname}`, {
+          cause: error,
+          context: { url: currentUrl, domain: guarded.hostname },
+        });
+      }
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get('location');
+        if (!location) {
+          throw new AppError('http_client', `Redirect without Location (${response.status})`, {
+            context: { url: currentUrl, status: response.status },
+          });
+        }
+        currentUrl = new URL(location, guarded.url).toString();
+        await response.body?.cancel().catch(() => undefined);
+        continue;
+      }
+
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new AppError(
+          errorTypeForStatus(response.status),
+          `HTTP ${response.status} for ${guarded.hostname}`,
+          { context: { url: currentUrl, status: response.status, domain: guarded.hostname } },
+        );
+      }
+
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentTypeAllowed(contentType, allowedContentTypes)) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new AppError('invalid_html', `Unsupported content type: ${contentType}`, {
+          context: { url: currentUrl, domain: guarded.hostname },
+        });
+      }
+
+      const declaredLength = Number(response.headers.get('content-length') ?? '0');
+      if (declaredLength > maxBytes) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new AppError('too_large', `Response exceeds ${maxBytes} bytes`, {
+          context: { url: currentUrl, domain: guarded.hostname },
+        });
+      }
+
+      const { text, byteSize, truncated } = await readCapped(response, maxBytes).catch(
+        (error: unknown) => {
+          throw new AppError(classifyError(error), `Fetch failed for ${guarded.hostname}`, {
+            cause: error,
+            context: { url: currentUrl, domain: guarded.hostname },
+          });
         },
+      );
+      const durationMs = Date.now() - started;
+
+      logger.debug('Fetched', {
+        url: currentUrl,
+        domain: guarded.hostname,
+        status: response.status,
+        durationMs,
+        byteSize,
       });
-    } catch (error) {
-      throw new AppError(classifyError(error), `Fetch failed for ${guarded.hostname}`, {
-        cause: error,
-        context: { url: currentUrl, domain: guarded.hostname },
-      });
+
+      return {
+        url: rawUrl,
+        finalUrl: currentUrl,
+        status: response.status,
+        contentType,
+        body: text,
+        byteSize,
+        durationMs,
+        redirects,
+        truncated,
+      };
     } finally {
+      // Only now: a server that sends its page drop by drop must not hold a worker.
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', onExternalAbort);
     }
-
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.get('location');
-      if (!location) {
-        throw new AppError('http_client', `Redirect without Location (${response.status})`, {
-          context: { url: currentUrl, status: response.status },
-        });
-      }
-      currentUrl = new URL(location, guarded.url).toString();
-      await response.body?.cancel().catch(() => undefined);
-      continue;
-    }
-
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new AppError(
-        errorTypeForStatus(response.status),
-        `HTTP ${response.status} for ${guarded.hostname}`,
-        { context: { url: currentUrl, status: response.status, domain: guarded.hostname } },
-      );
-    }
-
-    const contentType = response.headers.get('content-type') ?? '';
-    if (!contentTypeAllowed(contentType, allowedContentTypes)) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new AppError('invalid_html', `Unsupported content type: ${contentType}`, {
-        context: { url: currentUrl, domain: guarded.hostname },
-      });
-    }
-
-    const declaredLength = Number(response.headers.get('content-length') ?? '0');
-    if (declaredLength > maxBytes) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new AppError('too_large', `Response exceeds ${maxBytes} bytes`, {
-        context: { url: currentUrl, domain: guarded.hostname },
-      });
-    }
-
-    const { text, byteSize, truncated } = await readCapped(response, maxBytes);
-    const durationMs = Date.now() - started;
-
-    logger.debug('Fetched', {
-      url: currentUrl,
-      domain: guarded.hostname,
-      status: response.status,
-      durationMs,
-      byteSize,
-    });
-
-    return {
-      url: rawUrl,
-      finalUrl: currentUrl,
-      status: response.status,
-      contentType,
-      body: text,
-      byteSize,
-      durationMs,
-      redirects,
-      truncated,
-    };
   }
 
   throw new AppError('redirect_loop', `Exceeded ${maxRedirects} redirects`, {

@@ -37,7 +37,12 @@ const CSV_COLUMNS = [
   'source_urls',
   'last_verified',
   'match_explanation',
+  'attribution',
 ] as const;
+
+/** Places and companies come from OpenStreetMap; its licence asks for this wherever they are used. */
+const ATTRIBUTION =
+  'Contains data © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright';
 
 /** RFC 4180 quoting, with the leading-character guard against CSV injection. */
 export function toCsvValue(value: unknown): string {
@@ -94,6 +99,7 @@ function rowFor(item: SearchResultItem): Record<(typeof CSV_COLUMNS)[number], un
     source_urls: sourceUrls.join(' | '),
     last_verified: job?.lastVerifiedAt ?? company?.lastVerifiedAt ?? candidate?.lastCheckedAt ?? '',
     match_explanation: explanationOf(item),
+    attribution: ATTRIBUTION,
   };
 }
 
@@ -111,6 +117,7 @@ export function resultsToJson(items: readonly SearchResultItem[], searchId: stri
   return JSON.stringify(
     {
       searchId,
+      attribution: ATTRIBUTION,
       exportedAt: new Date().toISOString(),
       resultCount: items.length,
       results: items.map((item) => ({

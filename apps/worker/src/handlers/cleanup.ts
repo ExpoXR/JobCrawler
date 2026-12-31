@@ -1,6 +1,7 @@
 import {
   clearExpiredCaches,
   deleteExpiredSearchSessions,
+  deleteOutdatedCandidates,
   findCompaniesMissingEmbedding,
   findJobsMissingEmbedding,
 } from '@ejc/database';
@@ -10,6 +11,7 @@ import {
   enqueue,
   getQueue,
   normalizeJobId,
+  type JobPayloads,
   type WorkerHandle,
 } from '@ejc/queue';
 import { getConfig, getLogger } from '@ejc/shared';
@@ -39,6 +41,11 @@ export function registerCleanupWorkers(): WorkerHandle[] {
         case 'expired-searches': {
           const removed = await deleteExpiredSearchSessions();
           logger.info('Removed expired search sessions', { removed });
+          break;
+        }
+        case 'outdated-candidates': {
+          const removed = await deleteOutdatedCandidates(getConfig().retention.dataRetentionDays);
+          logger.info('Removed outdated candidate profiles', { removed });
           break;
         }
         case 'stale-jobs': {
@@ -99,8 +106,8 @@ export async function backfillEmbeddings(
 }
 
 /**
- * Installs the repeatable maintenance jobs. Idempotent: BullMQ keys repeatable
- * jobs by name plus pattern, so restarting the worker does not duplicate them.
+ * Installs the repeatable maintenance jobs. Idempotent: BullMQ keeps one
+ * scheduler per id, so restarting the worker does not duplicate them.
  */
 export async function scheduleMaintenance(): Promise<void> {
   const config = getConfig();
@@ -108,29 +115,17 @@ export async function scheduleMaintenance(): Promise<void> {
   try {
     const queue = getQueue('cleanup');
 
-    await queue.add(
-      'cleanup',
-      { task: 'expired-caches' },
-      { repeat: { every: 6 * 60 * 60 * 1000 }, jobId: normalizeJobId('maintenance:caches') },
-    );
-    await queue.add(
-      'cleanup',
-      { task: 'expired-searches' },
-      { repeat: { every: 24 * 60 * 60 * 1000 }, jobId: normalizeJobId('maintenance:searches') },
-    );
-    await queue.add(
-      'cleanup',
-      { task: 'backfill-embeddings' },
-      { repeat: { every: 30 * 60 * 1000 }, jobId: normalizeJobId('maintenance:embeddings') },
-    );
-    await queue.add(
-      'cleanup',
-      { task: 'stale-jobs' },
-      {
-        repeat: { every: Math.max(1, config.retention.recrawlJobHours) * 60 * 60 * 1000 },
-        jobId: normalizeJobId('maintenance:verification'),
-      },
-    );
+    const hour = 60 * 60 * 1000;
+    const schedule: Array<[string, JobPayloads['cleanup']['task'], number]> = [
+      ['maintenance:caches', 'expired-caches', 6 * hour],
+      ['maintenance:searches', 'expired-searches', 24 * hour],
+      ['maintenance:candidates', 'outdated-candidates', 24 * hour],
+      ['maintenance:embeddings', 'backfill-embeddings', hour / 2],
+      ['maintenance:verification', 'stale-jobs', Math.max(1, config.retention.recrawlJobHours) * hour],
+    ];
+    for (const [id, task, every] of schedule) {
+      await queue.upsertJobScheduler(normalizeJobId(id), { every }, { name: 'cleanup', data: { task } });
+    }
 
     logger.info('Maintenance schedule installed');
   } catch (error) {
@@ -143,7 +138,7 @@ export async function scheduleMaintenance(): Promise<void> {
 
 /** Manual trigger used by the admin dashboard. */
 export async function runCleanupNow(
-  task: 'expired-caches' | 'expired-searches' | 'stale-jobs' | 'backfill-embeddings',
+  task: JobPayloads['cleanup']['task'],
 ): Promise<void> {
   await enqueue('cleanup', { task });
 }

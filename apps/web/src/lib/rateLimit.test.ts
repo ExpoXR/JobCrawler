@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clientAddress, rateLimitInMemory, resetInMemoryBuckets } from './rateLimit';
 
@@ -37,15 +37,15 @@ describe('rateLimitInMemory', () => {
   });
 
   it('starts a fresh window once the old one has passed', () => {
-    expect(rateLimitInMemory('k', 1, 1).allowed).toBe(true);
-    expect(rateLimitInMemory('k', 1, 1).allowed).toBe(false);
-
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        expect(rateLimitInMemory('k', 1, 1).allowed).toBe(true);
-        resolve();
-      }, 5);
-    });
+    vi.useFakeTimers();
+    try {
+      expect(rateLimitInMemory('k', 1, 1000).allowed).toBe(true);
+      expect(rateLimitInMemory('k', 1, 1000).allowed).toBe(false);
+      vi.advanceTimersByTime(1000);
+      expect(rateLimitInMemory('k', 1, 1000).allowed).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -1,5 +1,6 @@
+import { lookup as dnsLookup } from 'node:dns';
 import dns from 'node:dns/promises';
-import net from 'node:net';
+import net, { type LookupFunction } from 'node:net';
 
 import { AppError } from '@ejc/shared';
 
@@ -165,6 +166,10 @@ function checkIpv6(address: string): AddressVerdict {
     return checkIpv4(ipv4);
   }
 
+  // Transition ranges carry an IPv4 address inside, so a gateway could lead to an internal one.
+  if (first === 0x64 && values[1] === 0xff9b) return { allowed: false, reason: 'IPv6 NAT64' };
+  if (first === 0x2002) return { allowed: false, reason: 'IPv6 6to4' };
+
   if ((first & 0xfe00) === 0xfc00) return { allowed: false, reason: 'IPv6 unique-local' };
   if ((first & 0xffc0) === 0xfe80) return { allowed: false, reason: 'IPv6 link-local' };
   if ((first & 0xff00) === 0xff00) return { allowed: false, reason: 'IPv6 multicast' };
@@ -179,6 +184,27 @@ export function checkIpAddress(address: string): AddressVerdict {
   if (family === 6) return checkIpv6(address);
   return { allowed: false, reason: 'not an IP address' };
 }
+
+/**
+ * DNS lookup for the connection itself. The check in `assertUrlIsSafe` happens earlier, and a hostile
+ * name server may answer differently the second time (DNS rebinding), so the addresses that are
+ * really connected to are checked here again.
+ */
+export const guardedLookup: LookupFunction = (hostname, options, callback) => {
+  dnsLookup(hostname, { ...options, all: true }, (error, addresses) => {
+    if (error) return callback(error, '');
+    for (const { address } of addresses) {
+      const verdict = checkIpAddress(address);
+      if (!verdict.allowed) {
+        const refusal = `${hostname} resolves to a non-public address (${verdict.reason})`;
+        return callback(new AppError('blocked_address', refusal), '');
+      }
+    }
+    const [first] = addresses;
+    if (options.all || !first) return callback(null, addresses);
+    callback(null, first.address, first.family);
+  });
+};
 
 export interface UrlGuardOptions {
   /** Escape hatch for local development only. */

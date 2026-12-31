@@ -9,6 +9,13 @@ Every code change adds an entry under `[Unreleased]` in the same commit.
 
 ## [Unreleased]
 
+- The recurring maintenance jobs (expired caches and searches, embedding backfill, re-verification) are installed with BullMQ's job schedulers. The previous call no longer works with BullMQ 6, so none of them ran.
+- Administrators can erase a person on request: `DELETE /api/admin/candidates?profileUrl=…`. The profile, its sources and its search results are deleted, and the address stays on the suppression list so that no later search adds it again.
+- `DATA_RETENTION_DAYS` works: candidate profiles that no search has found again for that long are deleted once a day. It was documented but had no effect.
+- Crawler: the address a page is really loaded from is checked when the connection is made, not only before it; the IPv6 transition ranges NAT64 and 6to4 are refused; and the timeout also covers the page body, so a server that answers very slowly no longer holds a worker.
+- OpenStreetMap: the map's attribution links to the copyright page, and CSV and JSON exports carry the attribution (a last column `attribution` in CSV).
+- `docker-compose.nominatim.yml` stores its data in `NOMINATIM_DATA_DIR` (default `./runtime/nominatim`) instead of a path that exists only on the developer's server. **An existing installation must set it to its current folder**, otherwise a new import starts.
+- `.env.example` names `GITHUB_TOKEN`.
 - New JobCrawler logo and icon in the header, in the browser tab and for the installed app. The logo has a version for each theme. The route that returned the old orange icon for `/favicon.ico` is removed; the new file in `public/` is served instead.
 
 - Typography: the header navigation links, the count badge and the confidence label set at 0.7rem now use 1rem (`apps/web/src/app/globals.css`), following the ExpoXR house rule that bans 0.7rem/0.72rem font sizes; the estate `design:check` now enforces it in every application.

@@ -180,15 +180,30 @@ export async function findCandidates(
   }));
 }
 
-/** GDPR removal: tombstone the row and remember the suppression. */
-export async function removeCandidate(id: string, reason: string): Promise<void> {
-  const row = await queryOne<{ profile_url: string }>(
-    `UPDATE candidates SET is_removed = TRUE, removal_reason = $2, public_name = NULL,
-       ai_summary = NULL, skills = '{}', technologies = '{}'
-     WHERE id = $1 RETURNING profile_url`,
-    [id, reason],
+/**
+ * GDPR removal by profile address. Returns whether a profile was stored.
+ *
+ * The row goes completely, and with it the sources and the search results that refer to it. Only the
+ * address stays on the suppression list, because without it the next search would add the person
+ * again. It is written first, so that a search running right now cannot either.
+ */
+export async function removeCandidate(profileUrl: string, reason?: string): Promise<boolean> {
+  const key = profileUrl.trim().replace(/\/+$/, '');
+  await suppress('candidate', key, reason);
+  const result = await query(`DELETE FROM candidates WHERE lower(profile_url) IN ($1, $1 || '/')`, [
+    key.toLowerCase(),
+  ]);
+  return (result.rowCount ?? 0) > 0;
+}
+
+/** Retention: profiles that no search has found again for this long. */
+export async function deleteOutdatedCandidates(days: number): Promise<number> {
+  const result = await query(
+    `DELETE FROM candidates
+      WHERE COALESCE(last_checked_at, discovered_at) < now() - make_interval(days => $1)`,
+    [days],
   );
-  if (row) await suppress('candidate', row.profile_url, reason);
+  return result.rowCount ?? 0;
 }
 
 export async function suppress(

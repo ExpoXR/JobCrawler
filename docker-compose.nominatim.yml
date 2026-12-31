@@ -32,8 +32,8 @@ services:
       POSTGRES_MAX_WAL_SIZE: 4GB
       POSTGRES_MAX_CONNECTIONS: 80
     volumes:
-      - /mnt/apps/docker/expoxr/jobcrawler-nominatim/postgres:/var/lib/postgresql/16/main
-      - /mnt/apps/docker/expoxr/jobcrawler-nominatim/flatnode:/nominatim/flatnode
+      - ${NOMINATIM_DATA_DIR:-./runtime/nominatim}/postgres:/var/lib/postgresql/16/main
+      - ${NOMINATIM_DATA_DIR:-./runtime/nominatim}/flatnode:/nominatim/flatnode
     healthcheck:
       test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8080/status >/dev/null || exit 1"]
       interval: 30s

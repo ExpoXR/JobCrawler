@@ -215,13 +215,14 @@ schema. Searches are anonymous: no user identifier is recorded, only the query.
 retrieval timestamps, so any stored claim can be traced to the page it came from
 and checked.
 
-**Erasure that sticks.** Removing a candidate or a domain tombstones the record
-*and* writes a `removal_requests` entry. Every write path checks that
+**Erasure that sticks.** `DELETE /api/admin/candidates?profileUrl=…&reason=…` deletes a person's
+profile with its sources and search results; removing a domain does the same for its companies.
+Both write a `removal_requests` entry, which keeps only the address. Every write path checks that
 suppression list first, so a later crawl cannot silently re-add what was
 removed. Blocking a domain optionally purges everything already indexed for it.
 
 **Retention.** Search sessions expire after 30 days; caches expire on their own
-schedule; `DATA_RETENTION_DAYS` bounds the rest. The `cleanup` queue enforces all
+schedule; a candidate profile that no search has found again for `DATA_RETENTION_DAYS` is deleted. The `cleanup` queue enforces all
 of it.
 
 **Operator responsibilities.** This is self-hosted software. Whoever runs it is
